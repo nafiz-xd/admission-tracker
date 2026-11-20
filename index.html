@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admission Tracker — Bangladesh University Admissions</title>
+<meta name="description" content="Track Bangladesh university admission deadlines with live countdowns, exam dates, fees, seats and a personal application checklist saved on your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--maroon:#5c0e14;--crimson:#8a1420;--crimson2:#b11e2f;--gold:#c9a227;--gold-soft:#f7ecd0;--paper:#fbf6ee;--card:#fffdf8;--ink:#2e1a1c;--muted:#7d6560;--line:#ead9c8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--maroon),var(--crimson) 55%,var(--crimson2));color:#fff;padding:2.6rem 1rem 2.2rem;text-align:center;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:auto -10% -55px -10%;height:90px;background:radial-gradient(circle at 50% 0, transparent 62px, var(--paper) 63px);opacity:1}
+  header .crest{width:64px;height:64px;margin:0 auto .7rem;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:'Fraunces',serif;font-size:1.7rem;color:var(--gold-soft);background:rgba(0,0,0,.18)}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(2rem,6vw,3.3rem);line-height:1.05}
+  h1 em{color:var(--gold);font-style:normal}
+  header p{max-width:640px;margin:.7rem auto 0;color:#f3d9d7}
+  .stats{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem;position:relative;z-index:1}
+  .stats span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);padding:.35rem .85rem;border-radius:999px;font-weight:600;font-size:.88rem}
+  main{max-width:1020px;margin:0 auto;padding:1.4rem 1rem 3rem}
+  .progress{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1.4rem;box-shadow:0 6px 20px rgba(92,14,20,.07)}
+  .progress b{color:var(--maroon)}
+  .bar{height:12px;background:#efe0cd;border-radius:999px;overflow:hidden;margin-top:.55rem}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--crimson2));border-radius:999px;transition:width .6s ease}
+  .filters{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.6rem}
+  .filters button{font:inherit;font-weight:700;padding:.55rem 1.1rem;border-radius:999px;border:2px solid var(--maroon);background:transparent;color:var(--maroon);cursor:pointer;transition:all .18s}
+  .filters button:hover{transform:translateY(-2px)}
+  .filters button.active{background:var(--maroon);color:#fff;box-shadow:0 8px 18px rgba(92,14,20,.28)}
+  /* Vertical timeline */
+  .timeline{position:relative;padding-left:34px}
+  .timeline::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--gold),var(--crimson),var(--maroon))}
+  .card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:1.5rem;box-shadow:0 10px 26px rgba(92,14,20,.09);opacity:0;transform:translateY(26px)}
+  .card::before{content:"";position:absolute;left:-34px;top:26px;width:19px;height:19px;border-radius:50%;background:var(--paper);border:4px solid var(--crimson);z-index:2}
+  .card::after{content:"";position:absolute;left:-15px;top:34px;width:15px;height:3px;background:var(--crimson)}
+  .card.show{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
+  .card:hover{box-shadow:0 16px 34px rgba(92,14,20,.16)}
+  .photo{height:190px;background:linear-gradient(135deg,var(--maroon),var(--crimson2));position:relative}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .type{position:absolute;top:12px;left:12px;background:var(--maroon);color:#ffeec2;border:1px solid var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px}
+  .photo .count{position:absolute;bottom:12px;right:12px;background:#fff;color:var(--maroon);font-weight:800;padding:.38rem .8rem;border-radius:999px;font-size:.85rem;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:pulse 2.2s infinite}
+  .photo .count.closed{background:var(--maroon);color:#fff;animation:none}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .body{padding:1.1rem 1.25rem 1.25rem}
+  .body h2{font-family:'Fraunces',serif;font-size:1.45rem;color:var(--maroon);line-height:1.2}
+  .body .loc{color:var(--muted);font-size:.9rem;margin-bottom:.8rem}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-bottom:1rem}
+  .fact{background:var(--gold-soft);border-radius:10px;padding:.55rem .75rem}
+  .fact small{display:block;text-transform:uppercase;letter-spacing:.1em;font-size:.66rem;font-weight:800;color:#8a6d1c}
+  .fact b{color:var(--maroon)}
+  .check{display:flex;flex-wrap:wrap;gap:.55rem;border-top:1.5px dashed var(--line);padding-top:.9rem}
+  .check label{display:flex;gap:.45rem;align-items:center;background:#fff;border:1.5px solid var(--line);padding:.45rem .8rem;border-radius:999px;cursor:pointer;font-weight:600;font-size:.88rem;transition:all .15s}
+  .check label:has(input:checked){background:var(--maroon);color:#fff;border-color:var(--maroon)}
+  .check input{accent-color:var(--gold);width:17px;height:17px;cursor:pointer}
+  .site{display:inline-block;margin-top:.9rem;color:var(--crimson);font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold)}
+  .site:hover{color:var(--maroon)}
+  .empty-msg{display:none;text-align:center;color:var(--muted);padding:2rem;font-weight:600}
+  .note{color:var(--muted);font-size:.87rem;margin-top:.4rem}
+  footer{background:var(--maroon);color:#f3d9d7;text-align:center;padding:1.6rem 1rem}
+  footer b{color:#fff}
+  @media (max-width:560px){.timeline{padding-left:24px}.timeline::before{left:7px}.card::before{left:-24px;width:15px;height:15px}.card::after{left:-9px;width:9px}.photo{height:150px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="crest" aria-hidden="true">A</div>
+  <h1>Admission <em>Tracker</em></h1>
+  <p>Deadlines, exam dates, fees and seats for Bangladesh university admissions — with a live countdown on every card and your own checklist, saved on this device.</p>
+  <div class="stats"><span id="statCount">8 universities</span><span>2026–27 session</span><span>Checklist saved locally</span></div>
+</header>
+<main>
+  <div class="progress" aria-live="polite">
+    <b>Your application progress:</b> <span id="progressText">0 of 24 steps done</span>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+
+  <div class="filters" id="filters" role="group" aria-label="Filter by university type">
+    <button data-filter="All" class="active">All</button>
+    <button data-filter="Public">Public</button>
+    <button data-filter="Private">Private</button>
+    <button data-filter="Engineering">Engineering</button>
+    <button data-filter="Medical">Medical</button>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+  <p class="empty-msg" id="emptyMsg">No universities match this filter.</p>
+  <p class="note">Dates, fees and seat counts are guide figures for the 2026–27 admission session shown for planning — always confirm the final circular on the university's official website before applying or paying any fee.</p>
+</main>
+<footer>Built by <b>Nafiz Bin Azad</b> • Admission Tracker — campus photos from Wikimedia Commons (credits in the README).</footer>
+
+<script>
+"use strict";
+var UNIVERSITIES = [
+  {id:"du",  name:"University of Dhaka", short:"DU", type:"Public", location:"Dhaka", img:"images/du.jpg", alt:"Greek Memorial at TSC, University of Dhaka campus",
+   deadline:"2026-12-18T23:59:59", exam:"2027-01-23", fee:1050, seats:6150, website:"https://www.du.ac.bd"},
+  {id:"buet", name:"Bangladesh University of Engineering and Technology (BUET)", short:"BUET", type:"Engineering", location:"Palashi, Dhaka", img:"images/buet.jpg", alt:"West Palashi Campus, BUET",
+   deadline:"2026-12-10T23:59:59", exam:"2027-01-10", fee:1000, seats:1309, website:"https://www.buet.ac.bd"},
+  {id:"dmc", name:"Dhaka Medical College", short:"DMC", type:"Medical", location:"Shahbagh, Dhaka", img:"images/dmc.jpg", alt:"Dhaka Medical College building",
+   deadline:"2026-12-22T23:59:59", exam:"2027-01-16", fee:1000, seats:230, website:"https://www.dmc.gov.bd"},
+  {id:"ju",  name:"Jahangirnagar University", short:"JU", type:"Public", location:"Savar, Dhaka", img:"images/ju.jpg", alt:"Jahangirnagar University campus",
+   deadline:"2027-01-15T23:59:59", exam:"2027-02-20", fee:700, seats:1844, website:"https://www.juniv.edu"},
+  {id:"nsu", name:"North South University", short:"NSU", type:"Private", location:"Bashundhara, Dhaka", img:"images/nsu.jpg", alt:"North South University campus, Bashundhara",
+   deadline:"2026-12-05T23:59:59", exam:"2026-12-12", fee:1500, seats:1200, website:"https://www.northsouth.edu"},
+  {id:"brac", name:"BRAC University", short:"BRACU", type:"Private", location:"Merul Badda, Dhaka", img:"images/brac.jpg", alt:"BRAC University Badda campus rooftop playground",
+   deadline:"2026-11-28T23:59:59", exam:"2026-12-06", fee:1500, seats:1000, website:"https://www.bracu.ac.bd"},
+  {id:"ru",  name:"University of Rajshahi", short:"RU", type:"Public", location:"Rajshahi", img:"images/ru.jpg", alt:"Rajshahi University campus",
+   deadline:"2027-01-20T23:59:59", exam:"2027-03-05", fee:1100, seats:4173, website:"https://www.ru.ac.bd"},
+  {id:"cu",  name:"University of Chittagong", short:"CU", type:"Public", location:"Hathazari, Chattogram", img:"images/cu.jpg", alt:"University of Chittagong campus",
+   deadline:"2027-01-08T23:59:59", exam:"2027-02-27", fee:1000, seats:4926, website:"https://www.cu.ac.bd"}
+];
+var STEPS = [
+  {key:"applied", label:"Applied ✓"},
+  {key:"admit",   label:"Admit card ✓"},
+  {key:"exam",    label:"Exam done"}
+];
+var STORE_KEY = "admission-tracker-v1";
+var state = {};
+try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ state = {}; }
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
+
+function fmtDate(iso){
+  var d = new Date(iso);
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+}
+function countdownText(iso){
+  var ms = new Date(iso) - new Date();
+  if(ms <= 0) return {text:"Applications closed", closed:true};
+  var mins = Math.floor(ms/60000), days = Math.floor(mins/1440), hrs = Math.floor((mins%1440)/60), m = mins%60;
+  if(days > 0) return {text:"⏳ " + days + "d " + hrs + "h left", closed:false};
+  if(hrs > 0) return {text:"⏳ " + hrs + "h " + m + "m left", closed:false};
+  return {text:"⏳ " + m + "m left", closed:false};
+}
+
+var timeline = document.getElementById("timeline");
+function render(filter){
+  var shown = 0, html = "";
+  UNIVERSITIES.forEach(function(u){
+    if(filter !== "All" && u.type !== filter) return;
+    shown++;
+    var cd = countdownText(u.deadline);
+    var checks = STEPS.map(function(s){
+      var on = state[u.id] && state[u.id][s.key];
+      return '<label><input type="checkbox" data-uni="' + u.id + '" data-step="' + s.key + '"' + (on ? " checked" : "") + '> ' + s.label + '</label>';
+    }).join("");
+    html += '<article class="card" data-type="' + u.type + '" data-id="' + u.id + '">' +
+      '<div class="photo"><img src="' + u.img + '" alt="' + u.alt + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+      '<span class="type">' + u.type + '</span>' +
+      '<span class="count' + (cd.closed ? " closed" : "") + '" data-countdown="' + u.deadline + '">' + cd.text + '</span></div>' +
+      '<div class="body"><h2>' + u.name + '</h2><div class="loc">📍 ' + u.location + ' • ' + u.short + '</div>' +
+      '<div class="facts">' +
+        '<div class="fact"><small>Apply by</small><b>' + fmtDate(u.deadline) + '</b></div>' +
+        '<div class="fact"><small>Admission test</small><b>' + fmtDate(u.exam) + '</b></div>' +
+        '<div class="fact"><small>Application fee</small><b>৳' + u.fee.toLocaleString("en-IN") + '</b></div>' +
+        '<div class="fact"><small>Seats (approx.)</small><b>' + u.seats.toLocaleString("en-IN") + '</b></div>' +
+      '</div>' +
+      '<div class="check">' + checks + '</div>' +
+      '<a class="site" href="' + u.website + '" target="_blank" rel="noopener">Official website ↗</a>' +
+      '</div></article>';
+  });
+  timeline.innerHTML = html;
+  document.getElementById("emptyMsg").style.display = shown ? "none" : "block";
+  /* Reveal animation */
+  var cards = timeline.querySelectorAll(".card");
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("show"); io.unobserve(en.target); } });
+    },{threshold:.08});
+    cards.forEach(function(c){ io.observe(c); });
+  } else { cards.forEach(function(c){ c.classList.add("show"); }); }
+  /* Fallback: anything already near the top shows immediately */
+  setTimeout(function(){ cards.forEach(function(c){ if(c.getBoundingClientRect().top < innerHeight) c.classList.add("show"); }); }, 60);
+  updateProgress();
+}
+function updateProgress(){
+  var total = UNIVERSITIES.length * STEPS.length, done = 0;
+  UNIVERSITIES.forEach(function(u){ STEPS.forEach(function(s){ if(state[u.id] && state[u.id][s.key]) done++; }); });
+  document.getElementById("progressText").textContent = done + " of " + total + " steps done";
+  document.getElementById("progressBar").style.width = (total ? (done/total*100) : 0) + "%";
+}
+timeline.addEventListener("change", function(e){
+  var t = e.target;
+  if(t.matches("input[type=checkbox]")){
+    var id = t.getAttribute("data-uni"), step = t.getAttribute("data-step");
+    if(!state[id]) state[id] = {};
+    state[id][step] = t.checked;
+    save(); updateProgress();
+  }
+});
+document.getElementById("filters").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  render(btn.getAttribute("data-filter"));
+});
+/* Live countdown refresh */
+setInterval(function(){
+  document.querySelectorAll("[data-countdown]").forEach(function(el){
+    var cd = countdownText(el.getAttribute("data-countdown"));
+    el.textContent = cd.text; el.classList.toggle("closed", cd.closed);
+  });
+}, 60000);
+render("All");
+</script>
+</body>
+</html>
